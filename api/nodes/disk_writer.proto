@@ -4,9 +4,8 @@ package synapse;
 
 // On-disk format of a DiskWriter recording.
 enum DiskWriterFormat {
-  // HDF5 (.h5). The default, so existing configs and clients are unchanged.
   kHdf5 = 0;
-  // SpikeGLX-compatible binary: interleaved int16 .bin + .meta text sidecar, plus a
+  // Interleaved int16 .bin + .meta text sidecar, plus a
   // .blocks.csv of per-block sequence numbers and timestamps. Readable by SpikeInterface/Neo.
   kBinary = 1;
 }
