@@ -2,9 +2,20 @@ syntax = "proto3";
 
 package synapse;
 
+// On-disk format of a DiskWriter recording.
+enum DiskWriterFormat {
+  // HDF5 (.h5). The default, so existing configs and clients are unchanged.
+  kHdf5 = 0;
+  // SpikeGLX-compatible binary: interleaved int16 .bin + .meta text sidecar, plus a
+  // .blocks.csv of per-block sequence numbers and timestamps. Readable by SpikeInterface/Neo.
+  kBinary = 1;
+}
+
 message DiskWriterConfig {
   string filename = 1;
   uint32 storage_device_id = 2;
+  // Output format, see DiskWriterFormat.
+  DiskWriterFormat format = 3;
 }
 
 message DiskWriterStatus {
