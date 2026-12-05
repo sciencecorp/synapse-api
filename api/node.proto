@@ -69,8 +69,6 @@ message NodeStatus {
     CameraStatus camera = 11;
   }
 
-  // Common health for every node type. Always set by servers that support it;
-  // absent on older firmware.
   NodeHealth health = 12;
 }
 
@@ -84,12 +82,10 @@ message NodeHealth {
   // or the worker has stalled or exited.
   bool operational = 1;
 
-  // Bytes per second entering the node: serialized messages received from the
-  // upstream node or, for a source node, raw sample bytes read from hardware.
+  // Bytes per second entering the node
   double in_bytes_per_second = 4;
 
-  // Bytes per second leaving the node: serialized messages published
-  // downstream or, for a sink, bytes handed to its disk writer or hardware.
+  // Bytes per second leaving the node
   double out_bytes_per_second = 5;
 
   // Time from data entering the node to the resulting output leaving it, over
