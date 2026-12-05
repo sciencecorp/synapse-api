@@ -82,11 +82,11 @@ message NodeHealth {
   // or the worker has stalled or exited.
   bool operational = 1;
 
-  // Bytes per second entering the node
-  double in_bytes_per_second = 4;
+  // Bits per second entering the node
+  double in_bits_per_second = 4;
 
-  // Bytes per second leaving the node
-  double out_bytes_per_second = 5;
+  // Bits per second leaving the node
+  double out_bits_per_second = 5;
 
   // Time from data entering the node to the resulting output leaving it, over
   // the last 30 seconds. For nodes that batch input, measured from the oldest
