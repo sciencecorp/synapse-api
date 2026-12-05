@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package synapse;
 
-// On-disk format of a DiskWriter recording.
 enum DiskWriterFormat {
   kHdf5 = 0;
   // Interleaved int16 .bin + .meta text sidecar, plus a
@@ -13,7 +12,6 @@ enum DiskWriterFormat {
 message DiskWriterConfig {
   string filename = 1;
   uint32 storage_device_id = 2;
-  // Output format, see DiskWriterFormat.
   DiskWriterFormat format = 3;
 }
 
