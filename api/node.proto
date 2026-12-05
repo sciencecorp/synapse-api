@@ -68,6 +68,35 @@ message NodeStatus {
     DiskWriterStatus disk_writer = 10;
     CameraStatus camera = 11;
   }
+
+  NodeHealth health = 12;
+}
+
+// Liveness and data-path metrics for one node. Rates cover the server's most
+// recent measurement window: the time between status reads, and at least one
+// second. Latencies cover the last 30 seconds. Counters run from when the node
+// last started.
+message NodeHealth {
+  // The node's worker is running and has completed a pass recently (data in,
+  // data out, or a successful hardware read). False when the device is stopped
+  // or the worker has stalled or exited.
+  bool operational = 1;
+
+  // Bits per second entering the node
+  double in_bits_per_second = 4;
+
+  // Bits per second leaving the node
+  double out_bits_per_second = 5;
+
+  // Time from data entering the node to the resulting output leaving it, over
+  // the last 30 seconds. For nodes that batch input, measured from the oldest
+  // item in the batch. All 0 when nothing left the node in that time.
+  double latency_mean_us = 6;
+  double latency_p99_us = 7;
+  double latency_max_us = 8;
+
+  // Messages this node lost itself: failed to parse, process, or deliver.
+  uint32 dropped_messages = 9;
 }
 
 message NodeConnection {

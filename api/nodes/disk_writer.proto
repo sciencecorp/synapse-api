@@ -2,9 +2,17 @@ syntax = "proto3";
 
 package synapse;
 
+enum DiskWriterFormat {
+  kHdf5 = 0;
+  // Interleaved int16 .bin + .meta text sidecar, plus a
+  // .blocks.csv of per-block sequence numbers and timestamps. Readable by SpikeInterface/Neo.
+  kBinary = 1;
+}
+
 message DiskWriterConfig {
   string filename = 1;
   uint32 storage_device_id = 2;
+  DiskWriterFormat format = 3;
 }
 
 message DiskWriterStatus {
