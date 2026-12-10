@@ -69,3 +69,19 @@ message ListAppsRequest {
 message ListAppsResponse {
   repeated AppInfo apps = 1;
 }
+
+// Uninstall an app installed with DeployApp. Only packages listed by ListApps can be
+// uninstalled; the device refuses anything else (NOT_FOUND), and refuses while it is running
+// (FAILED_PRECONDITION).
+message UninstallAppRequest {
+  // Application name, as listed by ListApps (e.g., "synapse-example-app")
+  string name = 1;
+}
+
+message UninstallAppResponse {
+  // The uninstalled application's name
+  string name = 1;
+
+  // Informational message, e.g. files the device kept because other apps may share them
+  string message = 2;
+}
