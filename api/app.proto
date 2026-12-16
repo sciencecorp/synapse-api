@@ -69,3 +69,16 @@ message ListAppsRequest {
 message ListAppsResponse {
   repeated AppInfo apps = 1;
 }
+
+message UninstallAppRequest {
+  // Application name, as listed by ListApps
+  string name = 1;
+}
+
+message UninstallAppResponse {
+  // The uninstalled application's name
+  string name = 1;
+
+  // Informational messages
+  string message = 2;
+}
