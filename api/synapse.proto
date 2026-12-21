@@ -11,6 +11,7 @@ import "api/logging.proto";
 import "api/app.proto";
 import "api/auth.proto";
 import "api/device.proto";
+import "api/probe.proto";
 
 service SynapseDevice {
   rpc Info(google.protobuf.Empty) returns (DeviceInfo) {}
@@ -35,4 +36,10 @@ service SynapseDevice {
 
   rpc RequestAuth(AuthRequest) returns (stream AuthEvent) {}
   rpc RevokeAuth(RevokeAuthRequest) returns (RevokeAuthResponse) {}
+
+  // Power is held by the device: closing the stream does not change it. Fails with
+  // kFailedPrecondition on kAlwaysOn probes, and for on while fault is kPowerOffUnconfirmed.
+  rpc SetProbePower(SetProbePowerRequest) returns (stream ProbeEvent) {}
+  // Fails with kFailedPrecondition unless the device is stopped and the probe is not powered on.
+  rpc UpdateProbeFirmware(UpdateProbeFirmwareRequest) returns (stream ProbeEvent) {}
 }

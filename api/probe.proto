@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package synapse;
+
+import "google/protobuf/struct.proto";
+import "api/status.proto";
+
+message Probe {
+  enum PowerState {
+    // The device cannot confirm whether the probe is powered. Clients must treat it as possibly on.
+    kPowerUnknown = 0;
+    // Powered whenever attached; power control is unsupported.
+    kAlwaysOn = 1;
+    kOff = 2;
+    kPoweringOn = 3;
+    kOn = 4;
+    kPoweringOff = 5;
+    // The last power-on failed and power is confirmed off.
+    kFault = 6;
+  }
+
+  enum FirmwareState {
+    kFirmwareIdle = 0;
+    kFirmwareUpdating = 1;
+    kFirmwareRecovery = 2;
+  }
+
+  // Stable while the probe stays attached at the same place, including across re-enumeration
+  // during a firmware update. Not a serial number.
+  string probe_id = 1;
+  string product = 2;
+  string serial = 3;
+  string firmware_version = 4;
+  // Empty if no newer firmware is available on the device.
+  string available_firmware_version = 5;
+  repeated string capabilities = 6;
+  PowerState power_state = 7;
+  ProbePowerProgress power_progress = 8;
+  ProbeFault fault = 9;
+  FirmwareState firmware_state = 10;
+  // Informational only; contents are product-specific and not part of the contract.
+  google.protobuf.Struct telemetry = 11;
+}
+
+message ProbePowerProgress {
+  string stage = 1;
+  uint32 step = 2;
+  uint32 total_steps = 3;
+}
+
+message ProbeFault {
+  enum Code {
+    kNone = 0;
+    kTimeout = 1;
+    kOverCurrent = 2;
+    kOverTemperature = 3;
+    kSensorInvalid = 4;
+    kRemoteInvalid = 5;
+    kLinkLost = 6;
+    kAborted = 7;
+    // Power-off was sent but not confirmed. Power-on is refused until it is.
+    kPowerOffUnconfirmed = 8;
+    kUnsupportedFirmware = 9;
+    kInterlock = 10;
+    kOther = 11;
+  }
+  Code code = 1;
+  string message = 2;
+}
+
+message SetProbePowerRequest {
+  string probe_id = 1;
+  bool on = 2;
+}
+
+message UpdateProbeFirmwareRequest {
+  string probe_id = 1;
+  // Empty selects available_firmware_version.
+  string version = 2;
+}
+
+// Only the last event on a stream has status set. Closing the stream does not cancel the action.
+message ProbeEvent {
+  Probe probe = 1;
+  string phase = 2;
+  // 0.0 to 1.0; negative if unknown.
+  float progress = 3;
+  Status status = 4;
+}
