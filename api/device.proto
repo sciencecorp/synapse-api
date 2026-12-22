@@ -142,21 +142,18 @@ message ModuleFirmware {
     // Version the standard image would install. Empty when the module is up to date.
     string available_version = 3;
 
-    // Image names accepted by UpdateModuleFirmware. images[0] is the standard image.
-    repeated string images = 4;
-
     // Options accepted by UpdateModuleFirmware. default_value is the installed value, so an
     // omitted option keeps it.
-    repeated SettingDescriptor options = 5;
+    repeated SettingDescriptor options = 4;
 
     // Fraction of the update done, 0 to 1.
-    float progress = 6;
+    float progress = 5;
 
     // Set only while the operator must act, e.g. "Unplug and replug the module".
-    string operator_prompt = 7;
+    string operator_prompt = 6;
 
     // Why the last update failed. Cleared by the next UpdateModuleFirmware.
-    string last_error = 8;
+    string last_error = 7;
 }
 
 // Power stays as set when the client disconnects, and Start/Stop never change it.
@@ -175,8 +172,9 @@ message SetModulePowerResponse {
 message UpdateModuleFirmwareRequest {
     string module_id = 1;
 
-    // Empty selects images[0].
-    string image = 2;
+    // Path of a firmware file on the device, as used by the file RPCs. Empty installs the
+    // standard firmware.
+    string image_path = 2;
 
     map<string, google.protobuf.Value> options = 3;
 }
