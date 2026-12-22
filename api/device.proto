@@ -126,15 +126,9 @@ message ModulePower {
     }
 
     State state = 1;
-    string stage = 2;
-    uint32 step = 3;
-    uint32 total_steps = 4;
-
-    // Seconds until the device powers the module off for inactivity. 0 when no countdown runs.
-    uint32 idle_off_in_s = 5;
 
     // Why the last power change failed. Cleared by the next SetModulePower.
-    Status last_error = 6;
+    Status last_error = 2;
 }
 
 message ModuleFirmware {
