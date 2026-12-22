@@ -98,66 +98,6 @@ message UpdateDeviceSettingsResponse {
 
 // A unit attached to the device that carries peripherals, such as a USB-attached headstage.
 message Module {
-    message Power {
-        enum State {
-            // May be on: an off was sent but not confirmed, or the module re-attached while
-            // possibly on. Only power-off is accepted in this state.
-            kUnknown = 0;
-            kOff = 1;
-            kPoweringOn = 2;
-            kOn = 3;
-            kPoweringOff = 4;
-        }
-
-        State state = 1;
-        string stage = 2;
-        uint32 step = 3;
-        uint32 total_steps = 4;
-
-        // Seconds until the device powers the module off for inactivity. 0 when no countdown runs.
-        uint32 idle_off_in_s = 5;
-
-        // Why the last power change failed. Cleared by the next SetModulePower.
-        Status last_error = 6;
-    }
-
-    message Firmware {
-        enum State {
-            kIdle = 0;
-            kUpdating = 1;
-            // The module is running its recovery image. UpdateModuleFirmware restores it.
-            kNeedsRecovery = 2;
-        }
-
-        message Component {
-            string name = 1;
-            string version = 2;
-
-            // Version the standard image would write.
-            string expected_version = 3;
-        }
-
-        State state = 1;
-        repeated Component components = 2;
-
-        // Image names accepted by UpdateModuleFirmware. images[0] is the standard image.
-        repeated string images = 3;
-
-        // Options accepted by UpdateModuleFirmware. default_value is the installed value, so an
-        // omitted option keeps it.
-        repeated SettingDescriptor options = 4;
-
-        string phase = 5;
-        uint32 step = 6;
-        uint32 total_steps = 7;
-
-        // Non-zero: the operator must act within this many seconds. phase says how.
-        uint32 operator_deadline_in_s = 8;
-
-        // Why the last update failed. Cleared by the next UpdateModuleFirmware.
-        Status last_error = 9;
-    }
-
     // Stable for the physical attachment point, across re-attach, re-enumeration and server
     // restart. Not a serial number.
     string module_id = 1;
@@ -168,10 +108,70 @@ message Module {
     repeated uint32 peripheral_ids = 3;
 
     // Absent: power is not controllable.
-    Power power = 4;
+    ModulePower power = 4;
 
     // Absent: firmware is not updatable.
-    Firmware firmware = 5;
+    ModuleFirmware firmware = 5;
+}
+
+message ModulePower {
+    enum State {
+        // May be on: an off was sent but not confirmed, or the module re-attached while
+        // possibly on. Only power-off is accepted in this state.
+        kUnknown = 0;
+        kOff = 1;
+        kPoweringOn = 2;
+        kOn = 3;
+        kPoweringOff = 4;
+    }
+
+    State state = 1;
+    string stage = 2;
+    uint32 step = 3;
+    uint32 total_steps = 4;
+
+    // Seconds until the device powers the module off for inactivity. 0 when no countdown runs.
+    uint32 idle_off_in_s = 5;
+
+    // Why the last power change failed. Cleared by the next SetModulePower.
+    Status last_error = 6;
+}
+
+message ModuleFirmware {
+    enum State {
+        kIdle = 0;
+        kUpdating = 1;
+        // The module is running its recovery image. UpdateModuleFirmware restores it.
+        kNeedsRecovery = 2;
+    }
+
+    message Component {
+        string name = 1;
+        string version = 2;
+
+        // Version the standard image would write.
+        string expected_version = 3;
+    }
+
+    State state = 1;
+    repeated Component components = 2;
+
+    // Image names accepted by UpdateModuleFirmware. images[0] is the standard image.
+    repeated string images = 3;
+
+    // Options accepted by UpdateModuleFirmware. default_value is the installed value, so an
+    // omitted option keeps it.
+    repeated SettingDescriptor options = 4;
+
+    string phase = 5;
+    uint32 step = 6;
+    uint32 total_steps = 7;
+
+    // Non-zero: the operator must act within this many seconds. phase says how.
+    uint32 operator_deadline_in_s = 8;
+
+    // Why the last update failed. Cleared by the next UpdateModuleFirmware.
+    Status last_error = 9;
 }
 
 // Power stays as set when the client disconnects, and Start/Stop never change it.
