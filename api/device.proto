@@ -155,11 +155,8 @@ message ModuleFirmware {
     // Set only while the operator must act, e.g. "Unplug and replug the module".
     string operator_prompt = 7;
 
-    // Seconds left to act on operator_prompt.
-    uint32 operator_deadline_in_s = 8;
-
     // Why the last update failed. Cleared by the next UpdateModuleFirmware.
-    string last_error = 9;
+    string last_error = 8;
 }
 
 // Power stays as set when the client disconnects, and Start/Stop never change it.
