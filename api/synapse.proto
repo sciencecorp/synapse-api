@@ -36,12 +36,6 @@ service SynapseDevice {
   rpc RequestAuth(AuthRequest) returns (stream AuthEvent) {}
   rpc RevokeAuth(RevokeAuthRequest) returns (RevokeAuthResponse) {}
 
-  // Returns at once; follow progress in Info. Power stays as set when the client disconnects, and
-  // Start/Stop never change it. Fails with kFailedPrecondition for on while the module is kUnknown
-  // or updating.
-  rpc SetModulePower(SetModulePowerRequest) returns (Module) {}
-  // Requires the device to be stopped. The module's power is off when the task ends.
-  rpc UpdateModuleFirmware(UpdateModuleFirmwareRequest) returns (Task) {}
-  // Reflashes the next module that appears in its recovery image. May ask the operator to re-attach it.
-  rpc RecoverModule(google.protobuf.Empty) returns (Task) {}
+  rpc SetModulePower(SetModulePowerRequest) returns (SetModulePowerResponse) {}
+  rpc UpdateModuleFirmware(UpdateModuleFirmwareRequest) returns (UpdateModuleFirmwareResponse) {}
 }

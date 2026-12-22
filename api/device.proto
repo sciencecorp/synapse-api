@@ -36,7 +36,6 @@ message DeviceInfo {
     repeated Peripheral peripherals = 6;
     DeviceConfiguration configuration = 7;
     repeated Module modules = 8;
-    repeated Task tasks = 9;
 }
 
 message DeviceConfiguration {
@@ -99,109 +98,107 @@ message UpdateDeviceSettingsResponse {
 
 // A unit attached to the device that carries peripherals, such as a USB-attached headstage.
 message Module {
-  message Power {
-    enum State {
-      // May be on: an off was sent but not confirmed, or the module re-attached while possibly on.
-      // Only SetModulePower(off) is accepted in this state.
-      kUnknown = 0;
-      kOff = 1;
-      kPoweringOn = 2;
-      kOn = 3;
-      kPoweringOff = 4;
+    message Power {
+        enum State {
+            // May be on: an off was sent but not confirmed, or the module re-attached while
+            // possibly on. Only power-off is accepted in this state.
+            kUnknown = 0;
+            kOff = 1;
+            kPoweringOn = 2;
+            kOn = 3;
+            kPoweringOff = 4;
+        }
+
+        State state = 1;
+        string stage = 2;
+        uint32 step = 3;
+        uint32 total_steps = 4;
+
+        // Seconds until the device powers the module off for inactivity. 0 when no countdown runs.
+        uint32 idle_off_in_s = 5;
+
+        // Why the last power change failed. Cleared by the next SetModulePower.
+        Status last_error = 6;
     }
-    State state = 1;
-    string stage = 2;
-    uint32 step = 3;
-    uint32 total_steps = 4;
-    // Seconds until the device powers the module off for inactivity; 0 when no countdown is running.
-    uint32 idle_off_in_s = 5;
-    // Result of the last SetModulePower on this module. Absent while one is in progress.
-    Outcome outcome = 6;
-  }
 
-  message Firmware {
-    message Component {
-      string name = 1;
-      string version = 2;
-      // Version the standard image would write.
-      string expected_version = 3;
+    message Firmware {
+        enum State {
+            kIdle = 0;
+            kUpdating = 1;
+            // The module is running its recovery image. UpdateModuleFirmware restores it.
+            kNeedsRecovery = 2;
+        }
+
+        message Component {
+            string name = 1;
+            string version = 2;
+
+            // Version the standard image would write.
+            string expected_version = 3;
+        }
+
+        State state = 1;
+        repeated Component components = 2;
+
+        // Image names accepted by UpdateModuleFirmware. images[0] is the standard image.
+        repeated string images = 3;
+
+        // Options accepted by UpdateModuleFirmware. default_value is the installed value, so an
+        // omitted option keeps it.
+        repeated SettingDescriptor options = 4;
+
+        string phase = 5;
+        uint32 step = 6;
+        uint32 total_steps = 7;
+
+        // Non-zero: the operator must act within this many seconds. phase says how.
+        uint32 operator_deadline_in_s = 8;
+
+        // Why the last update failed. Cleared by the next UpdateModuleFirmware.
+        Status last_error = 9;
     }
-    repeated Component components = 1;
-    // Image names accepted by UpdateModuleFirmware. images[0] is the standard image.
-    repeated string images = 2;
-    // Options accepted by UpdateModuleFirmware. default_value is the installed value, so an omitted
-    // option keeps it.
-    repeated SettingDescriptor options = 3;
-    // The module is running its recovery image; only RecoverModule can restore it.
-    bool needs_recovery = 4;
-  }
 
-  // Stable for the physical attachment point, across re-attach, re-enumeration and server restart.
-  // Not a serial number.
-  string module_id = 1;
-  string product = 2;
-  // Peripheral IDs this module provides, listed even while they are unavailable. A module with power
-  // lists its peripherals in DeviceInfo.peripherals only while its power state is kOn.
-  repeated uint32 peripheral_ids = 3;
-  // Absent: power is not controllable.
-  Power power = 4;
-  // Absent: firmware is not updatable.
-  Firmware firmware = 5;
+    // Stable for the physical attachment point, across re-attach, re-enumeration and server
+    // restart. Not a serial number.
+    string module_id = 1;
+    string product = 2;
+
+    // Peripheral IDs this module provides, listed even while they are unavailable. A module with
+    // power lists its peripherals in DeviceInfo.peripherals only while its power state is kOn.
+    repeated uint32 peripheral_ids = 3;
+
+    // Absent: power is not controllable.
+    Power power = 4;
+
+    // Absent: firmware is not updatable.
+    Firmware firmware = 5;
 }
 
-// How an action ended. Kept until the next action of the same kind on the same module.
-message Outcome {
-  enum Remedy {
-    kNone = 0;
-    kRetry = 1;
-    kStopStreaming = 2;
-    kDisconnectOthers = 3;
-    kPowerCycle = 4;
-    kUseOtherImage = 5;
-    kContactSupport = 6;
-  }
-  // Set for firmware tasks only.
-  enum Condition {
-    kConditionUnknown = 0;
-    kUnchanged = 1;
-    kPartiallyUpdatedBootable = 2;
-    kNeedsRecovery = 3;
-  }
-  StatusCode code = 1;
-  string message = 2;
-  Remedy remedy = 3;
-  Condition condition = 4;
-}
-
-// A firmware update or recovery. Not cancellable. Listed in DeviceInfo.tasks while running and after
-// it ends, until the next task on the same module (recoveries: until the next recovery).
-message Task {
-  enum Kind {
-    kKindUnknown = 0;
-    kUpdate = 1;
-    kRecover = 2;
-  }
-  string task_id = 1;
-  Kind kind = 2;
-  // Empty for a recovery until it catches a module.
-  string module_id = 3;
-  string phase = 4;
-  uint32 step = 5;
-  uint32 total_steps = 6;
-  // Non-zero: the operator must act within this many seconds; phase says how.
-  uint32 operator_deadline_in_s = 7;
-  // Set once the task has ended. A refused request returns a Task that has already ended.
-  Outcome outcome = 8;
-}
-
+// Power stays as set when the client disconnects, and Start/Stop never change it.
 message SetModulePowerRequest {
-  string module_id = 1;
-  bool on = 2;
+    string module_id = 1;
+    bool on = 2;
 }
 
+// Returned once the change has started. Follow progress in DeviceInfo.modules.
+message SetModulePowerResponse {
+    Status status = 1;
+    Module module = 2;
+}
+
+// Requires the device to be stopped. The module's power is off when the update ends. Not
+// cancellable.
 message UpdateModuleFirmwareRequest {
-  string module_id = 1;
-  // Empty selects images[0].
-  string image = 2;
-  map<string, google.protobuf.Value> options = 3;
+    string module_id = 1;
+
+    // Empty selects images[0].
+    string image = 2;
+
+    map<string, google.protobuf.Value> options = 3;
+}
+
+// Returned once the update has started. Follow progress in DeviceInfo.modules.
+message UpdateModuleFirmwareResponse {
+    Status status = 1;
+    Module module = 2;
 }
