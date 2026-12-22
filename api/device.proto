@@ -21,10 +21,6 @@ message Peripheral {
     uint32 peripheral_id = 3;
     Type type = 4;
     string address = 5;
-    // Empty for peripherals not carried by a module.
-    string module_id = 6;
-    // Hardware serial of the part carrying this peripheral, when it has its own (e.g. an implant).
-    string serial = 7;
 }
 
 message DeviceInfo {
@@ -116,19 +112,18 @@ message Module {
 
 message ModulePower {
     enum State {
-        // May be on: an off was sent but not confirmed, or the module re-attached while
+        // May be on: an off is in progress or was not confirmed, or the module re-attached while
         // possibly on. Only power-off is accepted in this state.
         kUnknown = 0;
         kOff = 1;
         kPoweringOn = 2;
         kOn = 3;
-        kPoweringOff = 4;
     }
 
     State state = 1;
 
     // Why the last power change failed. Cleared by the next SetModulePower.
-    Status last_error = 2;
+    string last_error = 2;
 }
 
 message ModuleFirmware {
@@ -154,16 +149,17 @@ message ModuleFirmware {
     // omitted option keeps it.
     repeated SettingDescriptor options = 5;
 
-    string phase = 6;
-
     // Fraction of the update done, 0 to 1.
-    float progress = 7;
+    float progress = 6;
 
-    // Non-zero: the operator must act within this many seconds. phase says how.
+    // Set only while the operator must act, e.g. "Unplug and replug the module".
+    string operator_prompt = 7;
+
+    // Seconds left to act on operator_prompt.
     uint32 operator_deadline_in_s = 8;
 
     // Why the last update failed. Cleared by the next UpdateModuleFirmware.
-    Status last_error = 9;
+    string last_error = 9;
 }
 
 // Power stays as set when the client disconnects, and Start/Stop never change it.
@@ -175,7 +171,6 @@ message SetModulePowerRequest {
 // Returned once the change has started. Follow progress in DeviceInfo.modules.
 message SetModulePowerResponse {
     Status status = 1;
-    Module module = 2;
 }
 
 // Requires the device to be stopped. The module's power is off when the update ends. Not
@@ -192,5 +187,4 @@ message UpdateModuleFirmwareRequest {
 // Returned once the update has started. Follow progress in DeviceInfo.modules.
 message UpdateModuleFirmwareResponse {
     Status status = 1;
-    Module module = 2;
 }
