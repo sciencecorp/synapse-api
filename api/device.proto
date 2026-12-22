@@ -139,34 +139,31 @@ message ModuleFirmware {
         kNeedsRecovery = 2;
     }
 
-    message Component {
-        string name = 1;
-        string version = 2;
-
-        // Version the standard image would write.
-        string expected_version = 3;
-    }
-
     State state = 1;
-    repeated Component components = 2;
+
+    // Installed firmware version. Empty if it cannot be read or the module's parts disagree.
+    string version = 2;
+
+    // Version the standard image would install. Empty when the module is up to date.
+    string available_version = 3;
 
     // Image names accepted by UpdateModuleFirmware. images[0] is the standard image.
-    repeated string images = 3;
+    repeated string images = 4;
 
     // Options accepted by UpdateModuleFirmware. default_value is the installed value, so an
     // omitted option keeps it.
-    repeated SettingDescriptor options = 4;
+    repeated SettingDescriptor options = 5;
 
-    string phase = 5;
+    string phase = 6;
 
     // Fraction of the update done, 0 to 1.
-    float progress = 6;
+    float progress = 7;
 
     // Non-zero: the operator must act within this many seconds. phase says how.
-    uint32 operator_deadline_in_s = 7;
+    uint32 operator_deadline_in_s = 8;
 
     // Why the last update failed. Cleared by the next UpdateModuleFirmware.
-    Status last_error = 8;
+    Status last_error = 9;
 }
 
 // Power stays as set when the client disconnects, and Start/Stop never change it.
