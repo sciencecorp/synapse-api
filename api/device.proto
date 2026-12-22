@@ -159,11 +159,14 @@ message ModuleFirmware {
 
     string phase = 5;
 
+    // Fraction of the update done, 0 to 1.
+    float progress = 6;
+
     // Non-zero: the operator must act within this many seconds. phase says how.
-    uint32 operator_deadline_in_s = 6;
+    uint32 operator_deadline_in_s = 7;
 
     // Why the last update failed. Cleared by the next UpdateModuleFirmware.
-    Status last_error = 7;
+    Status last_error = 8;
 }
 
 // Power stays as set when the client disconnects, and Start/Stop never change it.
