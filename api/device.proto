@@ -158,14 +158,12 @@ message ModuleFirmware {
     repeated SettingDescriptor options = 4;
 
     string phase = 5;
-    uint32 step = 6;
-    uint32 total_steps = 7;
 
     // Non-zero: the operator must act within this many seconds. phase says how.
-    uint32 operator_deadline_in_s = 8;
+    uint32 operator_deadline_in_s = 6;
 
     // Why the last update failed. Cleared by the next UpdateModuleFirmware.
-    Status last_error = 9;
+    Status last_error = 7;
 }
 
 // Power stays as set when the client disconnects, and Start/Stop never change it.
