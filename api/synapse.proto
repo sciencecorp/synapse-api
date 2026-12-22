@@ -11,7 +11,6 @@ import "api/logging.proto";
 import "api/app.proto";
 import "api/auth.proto";
 import "api/device.proto";
-import "api/probe.proto";
 
 service SynapseDevice {
   rpc Info(google.protobuf.Empty) returns (DeviceInfo) {}
@@ -37,9 +36,12 @@ service SynapseDevice {
   rpc RequestAuth(AuthRequest) returns (stream AuthEvent) {}
   rpc RevokeAuth(RevokeAuthRequest) returns (RevokeAuthResponse) {}
 
-  // Power is held by the device: closing the stream does not change it. Fails with
-  // kFailedPrecondition on kAlwaysOn probes, and for on while fault is kPowerOffUnconfirmed.
-  rpc SetProbePower(SetProbePowerRequest) returns (stream ProbeEvent) {}
-  // Fails with kFailedPrecondition unless the device is stopped and the probe is not powered on.
-  rpc UpdateProbeFirmware(UpdateProbeFirmwareRequest) returns (stream ProbeEvent) {}
+  // Returns at once; follow progress in Info. Power stays as set when the client disconnects, and
+  // Start/Stop never change it. Fails with kFailedPrecondition for on while the module is kUnknown
+  // or updating.
+  rpc SetModulePower(SetModulePowerRequest) returns (Module) {}
+  // Requires the device to be stopped. The module's power is off when the task ends.
+  rpc UpdateModuleFirmware(UpdateModuleFirmwareRequest) returns (Task) {}
+  // Reflashes the next module that appears in its recovery image. May ask the operator to re-attach it.
+  rpc RecoverModule(google.protobuf.Empty) returns (Task) {}
 }

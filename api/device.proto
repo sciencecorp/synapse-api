@@ -4,7 +4,6 @@ package synapse;
 
 import "api/node.proto";
 import "api/status.proto";
-import "api/probe.proto";
 
 import "google/protobuf/struct.proto";
 
@@ -22,8 +21,10 @@ message Peripheral {
     uint32 peripheral_id = 3;
     Type type = 4;
     string address = 5;
-    // Empty for peripherals not carried by a probe.
-    string probe_id = 6;
+    // Empty for peripherals not carried by a module.
+    string module_id = 6;
+    // Hardware serial of the part carrying this peripheral, when it has its own (e.g. an implant).
+    string serial = 7;
 }
 
 message DeviceInfo {
@@ -34,7 +35,8 @@ message DeviceInfo {
     Status status = 5;
     repeated Peripheral peripherals = 6;
     DeviceConfiguration configuration = 7;
-    repeated Probe probes = 8;
+    repeated Module modules = 8;
+    repeated Task tasks = 9;
 }
 
 message DeviceConfiguration {
@@ -93,4 +95,113 @@ message UpdateDeviceSettingsRequest {
 message UpdateDeviceSettingsResponse {
     Status status = 1;
     DeviceSettings updated_settings = 2;
+}
+
+// A unit attached to the device that carries peripherals, such as a USB-attached headstage.
+message Module {
+  message Power {
+    enum State {
+      // May be on: an off was sent but not confirmed, or the module re-attached while possibly on.
+      // Only SetModulePower(off) is accepted in this state.
+      kUnknown = 0;
+      kOff = 1;
+      kPoweringOn = 2;
+      kOn = 3;
+      kPoweringOff = 4;
+    }
+    State state = 1;
+    string stage = 2;
+    uint32 step = 3;
+    uint32 total_steps = 4;
+    // Seconds until the device powers the module off for inactivity; 0 when no countdown is running.
+    uint32 idle_off_in_s = 5;
+    // Result of the last SetModulePower on this module. Absent while one is in progress.
+    Outcome outcome = 6;
+  }
+
+  message Firmware {
+    message Component {
+      string name = 1;
+      string version = 2;
+      // Version the standard image would write.
+      string expected_version = 3;
+    }
+    repeated Component components = 1;
+    // Image names accepted by UpdateModuleFirmware. images[0] is the standard image.
+    repeated string images = 2;
+    // Options accepted by UpdateModuleFirmware. default_value is the installed value, so an omitted
+    // option keeps it.
+    repeated SettingDescriptor options = 3;
+    // The module is running its recovery image; only RecoverModule can restore it.
+    bool needs_recovery = 4;
+  }
+
+  // Stable for the physical attachment point, across re-attach, re-enumeration and server restart.
+  // Not a serial number.
+  string module_id = 1;
+  string product = 2;
+  // Peripheral IDs this module provides, listed even while they are unavailable. A module with power
+  // lists its peripherals in DeviceInfo.peripherals only while its power state is kOn.
+  repeated uint32 peripheral_ids = 3;
+  // Absent: power is not controllable.
+  Power power = 4;
+  // Absent: firmware is not updatable.
+  Firmware firmware = 5;
+}
+
+// How an action ended. Kept until the next action of the same kind on the same module.
+message Outcome {
+  enum Remedy {
+    kNone = 0;
+    kRetry = 1;
+    kStopStreaming = 2;
+    kDisconnectOthers = 3;
+    kPowerCycle = 4;
+    kUseOtherImage = 5;
+    kContactSupport = 6;
+  }
+  // Set for firmware tasks only.
+  enum Condition {
+    kConditionUnknown = 0;
+    kUnchanged = 1;
+    kPartiallyUpdatedBootable = 2;
+    kNeedsRecovery = 3;
+  }
+  StatusCode code = 1;
+  string message = 2;
+  Remedy remedy = 3;
+  Condition condition = 4;
+}
+
+// A firmware update or recovery. Not cancellable. Listed in DeviceInfo.tasks while running and after
+// it ends, until the next task on the same module (recoveries: until the next recovery).
+message Task {
+  enum Kind {
+    kKindUnknown = 0;
+    kUpdate = 1;
+    kRecover = 2;
+  }
+  string task_id = 1;
+  Kind kind = 2;
+  // Empty for a recovery until it catches a module.
+  string module_id = 3;
+  string phase = 4;
+  uint32 step = 5;
+  uint32 total_steps = 6;
+  // Non-zero: the operator must act within this many seconds; phase says how.
+  uint32 operator_deadline_in_s = 7;
+  // Set once the task has ended. A refused request returns a Task that has already ended.
+  Outcome outcome = 8;
+}
+
+message SetModulePowerRequest {
+  string module_id = 1;
+  bool on = 2;
+}
+
+message UpdateModuleFirmwareRequest {
+  string module_id = 1;
+  // Empty selects images[0].
+  string image = 2;
+  map<string, google.protobuf.Value> options = 3;
 }
