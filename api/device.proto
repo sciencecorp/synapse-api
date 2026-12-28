@@ -21,6 +21,9 @@ message Peripheral {
     uint32 peripheral_id = 3;
     Type type = 4;
     string address = 5;
+
+    // Empty for peripherals not carried by a module.
+    string module_id = 6;
 }
 
 message DeviceInfo {
@@ -99,15 +102,12 @@ message Module {
     string module_id = 1;
     string product = 2;
 
-    // Peripheral IDs this module provides, listed even while they are unavailable. A module with
-    // power lists its peripherals in DeviceInfo.peripherals only while its power state is kOn.
-    repeated uint32 peripheral_ids = 3;
-
-    // Absent: power is not controllable.
-    ModulePower power = 4;
+    // Absent: power is not controllable. A module with power lists its peripherals in
+    // DeviceInfo.peripherals only while its power state is kOn.
+    ModulePower power = 3;
 
     // Absent: firmware is not updatable.
-    ModuleFirmware firmware = 5;
+    ModuleFirmware firmware = 4;
 }
 
 message ModulePower {
