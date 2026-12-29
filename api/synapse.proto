@@ -22,6 +22,7 @@ service SynapseDevice {
 
   rpc DeployApp(stream AppPackageChunk) returns (stream AppDeployResponse) {}
   rpc ListApps(ListAppsRequest) returns (ListAppsResponse) {}
+  rpc UninstallApp(UninstallAppRequest) returns (UninstallAppResponse) {}
 
   rpc ListFiles(ListFilesRequest) returns (ListFilesResponse) {}
   rpc WriteFile(stream WriteFileRequest) returns (WriteFileResponse) {}
