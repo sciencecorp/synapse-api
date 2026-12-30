@@ -94,9 +94,10 @@ message UpdateDeviceSettingsResponse {
 
 // A unit attached to the device that carries peripherals, such as a USB-attached headstage.
 message Module {
-    // Stable for the physical attachment point, across re-attach, re-enumeration and server
-    // restart. Not a serial number.
-    string module_id = 1;
+    // Numbered like physical peripheral IDs: 100 * USB port + position on that port, so 1xx, 2xx
+    // and 3xx are the left, middle and right ports. Stable across re-attach, re-enumeration and
+    // server restart. Separate from peripheral IDs. 0 is never valid.
+    uint32 module_id = 1;
     string product = 2;
 
     // IDs of this module's peripherals in DeviceInfo.peripherals. Empty while a module with power
@@ -142,26 +143,23 @@ message ModuleFirmware {
     // Version the standard image would install. Empty when the module is up to date.
     string available_version = 3;
 
-    // Image names accepted by UpdateModuleFirmware. images[0] is the standard image.
+    // Image names accepted by UpdateModuleFirmware, including one per hardware variant (e.g.
+    // standard-ac, standard-dc) and custom builds. images[0] is the standard image.
     repeated string images = 4;
 
-    // Options accepted by UpdateModuleFirmware. default_value is the installed value, so an
-    // omitted option keeps it.
-    repeated SettingDescriptor options = 5;
-
     // Fraction of the update done, 0 to 1.
-    float progress = 6;
+    float progress = 5;
 
     // Set only while the operator must act, e.g. "Unplug and replug the module".
-    string operator_prompt = 7;
+    string operator_prompt = 6;
 
     // Why the last update failed. Cleared by the next UpdateModuleFirmware.
-    string last_error = 8;
+    string last_error = 7;
 }
 
 // Power stays as set when the client disconnects, and Start/Stop never change it.
 message SetModulePowerRequest {
-    string module_id = 1;
+    uint32 module_id = 1;
     bool on = 2;
 }
 
@@ -173,12 +171,10 @@ message SetModulePowerResponse {
 // Requires the device to be stopped. The module's power is off when the update ends. Not
 // cancellable.
 message UpdateModuleFirmwareRequest {
-    string module_id = 1;
+    uint32 module_id = 1;
 
     // Empty selects images[0].
     string image = 2;
-
-    map<string, google.protobuf.Value> options = 3;
 }
 
 // Returned once the update has started. Follow progress in DeviceInfo.modules.
