@@ -92,7 +92,7 @@ message UpdateDeviceSettingsResponse {
     DeviceSettings updated_settings = 2;
 }
 
-// A unit attached to the device that carries peripherals, such as a USB-attached headstage.
+// A unit attached to the device that carries peripherals, such as a USB-attached adapter.
 message Module {
     // Numbered like physical peripheral IDs: 100 * USB port + position on that port, so 1xx, 2xx
     // and 3xx are the left, middle and right ports. Stable across re-attach, re-enumeration and
